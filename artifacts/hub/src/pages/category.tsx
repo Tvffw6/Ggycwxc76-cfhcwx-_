@@ -1,11 +1,25 @@
 import { useGetCategory, getGetCategoryQueryKey } from "@workspace/api-client-react";
 import { AppCard } from "@/components/app-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 
-interface CategoryProps {
-  id: string;
+const IOS_BLUE = "#007aff";
+const IOS_GRAY = "#8e8e93";
+const IOS_SEP = "#c6c6c8";
+const IOS_BG = "#efeff4";
+const IOS_HDR_TXT = "#6d6d72";
+
+interface CategoryProps { id: string }
+
+function SkeletonRow() {
+  return (
+    <div style={{ background: "#fff", display: "flex", alignItems: "center", padding: "10px 16px", borderBottom: `0.5px solid ${IOS_SEP}`, minHeight: 44 }}>
+      <div style={{ width: 29, height: 29, borderRadius: 6, background: "#e5e5ea", marginRight: 14, flexShrink: 0 }} />
+      <div style={{ flex: 1 }}>
+        <div style={{ height: 16, background: "#e5e5ea", borderRadius: 3, width: "50%", marginBottom: 5 }} />
+        <div style={{ height: 12, background: "#f2f2f7", borderRadius: 3, width: "70%" }} />
+      </div>
+    </div>
+  );
 }
 
 export function Category({ id }: CategoryProps) {
@@ -15,62 +29,57 @@ export function Category({ id }: CategoryProps) {
   });
 
   if (isLoading) {
-    return (
-      <div className="space-y-6 animate-in fade-in duration-500">
-        <Skeleton className="h-8 w-48 rounded-xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
-        </div>
-      </div>
-    );
+    return <div>{[...Array(6)].map((_, i) => <SkeletonRow key={i} />)}</div>;
   }
 
   if (!category) {
     return (
-      <div className="text-center py-16">
-        <p className="text-muted-foreground">Category not found</p>
-        <Link href="/">
-          <span className="text-primary text-sm mt-2 inline-block cursor-pointer hover:underline">Go home</span>
-        </Link>
+      <div style={{ padding: "50px 16px", textAlign: "center", background: "#fff" }}>
+        <div style={{ fontSize: 44, marginBottom: 12 }}>📭</div>
+        <div style={{ fontSize: 17, color: "#000", marginBottom: 8 }}>Category not found</div>
+        <Link href="/" style={{ fontSize: 17, color: IOS_BLUE }}>Go Home</Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out fill-mode-both">
-      <div className="flex items-center gap-4">
-        <Link href="/">
-          <div className="size-9 rounded-full glass-card flex items-center justify-center cursor-pointer hover:bg-white/10 transition-colors">
-            <ArrowLeft className="size-4 text-white/80" />
-          </div>
-        </Link>
-        <div className="flex items-center gap-3">
-          <div
-            className="size-12 rounded-2xl flex items-center justify-center text-2xl shadow-lg"
-            style={{ background: `linear-gradient(135deg, ${category.color}33, ${category.color}11)`, border: `1px solid ${category.color}33` }}
-          >
-            {category.icon}
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">{category.name}</h1>
-            {category.description && <p className="text-sm text-muted-foreground">{category.description}</p>}
-          </div>
+    <div>
+      {/* Category header */}
+      <div style={{ background: "#fff", padding: "13px 16px", display: "flex", alignItems: "center", gap: 13, borderBottom: `0.5px solid ${IOS_SEP}` }}>
+        <div style={{
+          width: 60, height: 60, borderRadius: 13, flexShrink: 0,
+          background: category.color ?? "#8e8e93",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+        }}>
+          <span style={{ fontSize: 30 }}>{category.icon}</span>
+        </div>
+        <div>
+          <div style={{ fontSize: 18, fontWeight: 600, color: "#000", letterSpacing: "-0.43px" }}>{category.name}</div>
+          {category.description && (
+            <div style={{ fontSize: 13, color: IOS_GRAY, marginTop: 3 }}>{category.description}</div>
+          )}
         </div>
       </div>
 
       {category.apps.length === 0 ? (
-        <div className="text-center py-16 glass-card rounded-3xl">
-          <div className="text-4xl mb-3">📭</div>
-          <p className="text-muted-foreground">No apps in this category yet</p>
+        <div style={{ background: "#fff", padding: "50px 16px", textAlign: "center", borderTop: `0.5px solid ${IOS_SEP}` }}>
+          <div style={{ fontSize: 44, marginBottom: 12 }}>📭</div>
+          <div style={{ fontSize: 17, color: IOS_GRAY }}>No apps in this category yet</div>
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">{category.apps.length} {category.apps.length === 1 ? "app" : "apps"}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {category.apps.map(app => <AppCard key={app.id} app={app} />)}
+          <div style={{
+            background: IOS_BG, padding: "7px 16px 5px", fontSize: 13,
+            color: IOS_HDR_TXT, textTransform: "uppercase", letterSpacing: "0.06em",
+            borderBottom: `0.5px solid ${IOS_SEP}`, borderTop: `0.5px solid ${IOS_SEP}`,
+          }}>
+            {category.apps.length} {category.apps.length === 1 ? "Application" : "Applications"}
           </div>
+          <div>{category.apps.map(app => <AppCard key={app.id} app={app} />)}</div>
         </>
       )}
+      <div style={{ height: 24 }} />
     </div>
   );
 }

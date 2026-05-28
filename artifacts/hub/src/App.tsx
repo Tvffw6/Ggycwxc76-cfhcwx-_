@@ -4,10 +4,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { MainLayout } from "@/components/layout";
-import { AdminLayout } from "@/components/admin-layout";
 import { Home } from "@/pages/home";
 import { Category } from "@/pages/category";
 import { Search } from "@/pages/search";
+import { Sources } from "@/pages/sources";
+import { Changes } from "@/pages/changes";
+import { Installed } from "@/pages/installed";
 import { AdminLogin } from "@/pages/admin-login";
 import { AdminDashboard } from "@/pages/admin-dashboard";
 import { AdminAppForm } from "@/pages/admin-app-form";
@@ -30,27 +32,42 @@ function AppRouter() {
       <Route path="/admin/apps/new" component={AdminAppForm} />
       <Route path="/admin/apps/:id/edit" component={AdminAppForm} />
       <Route path="/admin/categories/new" component={AdminCategoryForm} />
-      
+
       <Route path="/search">
-        <MainLayout>
+        <MainLayout title="Search">
           <Search />
         </MainLayout>
       </Route>
+      <Route path="/sources">
+        <MainLayout title="Sources">
+          <Sources />
+        </MainLayout>
+      </Route>
+      <Route path="/changes">
+        <MainLayout title="Changes">
+          <Changes />
+        </MainLayout>
+      </Route>
+      <Route path="/popular">
+        <MainLayout title="Installed">
+          <Installed />
+        </MainLayout>
+      </Route>
       <Route path="/category/:id">
-        {params => (
-          <MainLayout>
+        {(params) => (
+          <MainLayout title="Category">
             <Category id={params.id} />
           </MainLayout>
         )}
       </Route>
       <Route path="/">
-        <MainLayout>
+        <MainLayout title="Home">
           <Home />
         </MainLayout>
       </Route>
-      
+
       <Route>
-        <MainLayout>
+        <MainLayout title="Not Found">
           <NotFound />
         </MainLayout>
       </Route>
@@ -65,7 +82,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <AppRouter />
         </WouterRouter>
-        <Toaster theme="dark" position="bottom-center" />
+        <Toaster theme="light" position="top-center" />
       </TooltipProvider>
     </QueryClientProvider>
   );

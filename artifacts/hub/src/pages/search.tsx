@@ -1,73 +1,82 @@
 import { useListApps, getListAppsQueryKey } from "@workspace/api-client-react";
 import { AppCard } from "@/components/app-card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
 import { Search as SearchIcon } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+
+const IOS_GRAY = "#8e8e93";
+const IOS_SEP = "#c6c6c8";
+const IOS_BG = "#efeff4";
+const IOS_HDR_TXT = "#6d6d72";
+
+function SkeletonRow() {
+  return (
+    <div style={{ background: "#fff", display: "flex", alignItems: "center", padding: "10px 16px", borderBottom: `0.5px solid ${IOS_SEP}`, minHeight: 44 }}>
+      <div style={{ width: 29, height: 29, borderRadius: 6, background: "#e5e5ea", marginRight: 14, flexShrink: 0 }} />
+      <div style={{ flex: 1 }}>
+        <div style={{ height: 16, background: "#e5e5ea", borderRadius: 3, width: "50%", marginBottom: 5 }} />
+        <div style={{ height: 12, background: "#f2f2f7", borderRadius: 3, width: "70%" }} />
+      </div>
+    </div>
+  );
+}
 
 export function Search() {
-  const [location] = useLocation();
-  const urlParams = new URLSearchParams(
-    typeof window !== "undefined" ? window.location.search : ""
-  );
-  const initialQuery = urlParams.get("q") ?? "";
-  const [query, setQuery] = useState(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
+  const urlParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const [query, setQuery] = useState(urlParams.get("q") ?? "");
+  const [debounced, setDebounced] = useState(query);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query), 300);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setDebounced(query), 300);
+    return () => clearTimeout(t);
   }, [query]);
 
   const { data: results, isLoading } = useListApps(
-    { search: debouncedQuery, limit: 50 },
-    {
-      query: {
-        enabled: !!debouncedQuery,
-        queryKey: getListAppsQueryKey({ search: debouncedQuery, limit: 50 }),
-      },
-    }
+    { search: debounced, limit: 50 },
+    { query: { enabled: !!debounced, queryKey: getListAppsQueryKey({ search: debounced, limit: 50 }) } }
   );
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out fill-mode-both">
-      <div>
-        <h1 className="text-2xl font-bold text-white mb-4">Search</h1>
-        <form onSubmit={e => e.preventDefault()} className="relative">
-          <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
-          <Input
+    <div>
+      {/* iOS-style search bar */}
+      <div style={{ background: IOS_BG, padding: "8px 16px", borderBottom: `0.5px solid ${IOS_SEP}`, position: "sticky", top: 44, zIndex: 100 }}>
+        <div style={{ background: "rgba(118,118,128,0.12)", borderRadius: 10, display: "flex", alignItems: "center", padding: "6px 10px", gap: 6 }}>
+          <SearchIcon size={15} color={IOS_GRAY} />
+          <input
             autoFocus
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search applications..."
-            className="h-12 pl-12 rounded-2xl bg-white/5 border-white/10 focus-visible:ring-primary/30 focus-visible:border-primary text-base placeholder:text-muted-foreground/50 shadow-inner"
-            data-testid="input-search"
+            placeholder="Search"
+            style={{ background: "none", border: "none", outline: "none", fontSize: 15, color: "#000", flex: 1, fontFamily: "inherit", letterSpacing: "-0.24px" }}
           />
-        </form>
+          {query && (
+            <button onClick={() => setQuery("")} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: IOS_GRAY, fontSize: 15, lineHeight: 1 }}>✕</button>
+          )}
+        </div>
       </div>
 
-      {!debouncedQuery ? (
-        <div className="text-center py-16">
-          <SearchIcon className="size-12 mx-auto text-muted-foreground/30 mb-3" />
-          <p className="text-muted-foreground">Type to search apps...</p>
+      {!debounced ? (
+        <div style={{ background: "#fff", borderTop: `0.5px solid ${IOS_SEP}`, padding: "60px 16px", textAlign: "center" }}>
+          <SearchIcon size={48} color="#d1d1d6" style={{ margin: "0 auto 14px", display: "block" }} />
+          <div style={{ fontSize: 17, color: IOS_GRAY }}>Enter a term to search</div>
         </div>
       ) : isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
-        </div>
+        <div>{[...Array(5)].map((_, i) => <SkeletonRow key={i} />)}</div>
       ) : results && results.length > 0 ? (
-        <div>
-          <p className="text-sm text-muted-foreground mb-4">{results.length} result{results.length !== 1 ? "s" : ""} for "{debouncedQuery}"</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {results.map(app => <AppCard key={app.id} app={app} />)}
+        <>
+          <div style={{
+            background: IOS_BG, padding: "7px 16px 5px", fontSize: 13,
+            color: IOS_HDR_TXT, textTransform: "uppercase", letterSpacing: "0.06em",
+            borderBottom: `0.5px solid ${IOS_SEP}`, borderTop: `0.5px solid ${IOS_SEP}`,
+          }}>
+            {results.length} result{results.length !== 1 ? "s" : ""} for "{debounced}"
           </div>
-        </div>
+          <div>{results.map(app => <AppCard key={app.id} app={app} showCategory />)}</div>
+        </>
       ) : (
-        <div className="text-center py-16 glass-card rounded-3xl">
-          <div className="text-4xl mb-3">🔍</div>
-          <p className="text-white font-medium mb-1">No results found</p>
-          <p className="text-muted-foreground text-sm">Try a different search term</p>
+        <div style={{ background: "#fff", borderTop: `0.5px solid ${IOS_SEP}`, padding: "60px 16px", textAlign: "center" }}>
+          <div style={{ fontSize: 44, marginBottom: 14 }}>🔍</div>
+          <div style={{ fontSize: 17, color: "#000", marginBottom: 6 }}>No Results</div>
+          <div style={{ fontSize: 13, color: IOS_GRAY }}>No apps found for "{debounced}"</div>
         </div>
       )}
     </div>

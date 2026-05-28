@@ -18,7 +18,7 @@ type FormData = z.infer<typeof schema>;
 export function AdminLogin() {
   const [, setLocation] = useLocation();
   const { data: session, isLoading: checkingAuth } = useAdminMe({
-    query: { retry: false },
+    query: { retry: false, queryKey: ["admin-me-login"] },
   });
   const login = useAdminLogin();
 

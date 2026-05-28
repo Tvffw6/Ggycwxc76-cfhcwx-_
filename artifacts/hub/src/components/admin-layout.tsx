@@ -13,7 +13,7 @@ interface AdminLayoutProps {
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [location, setLocation] = useLocation();
   const { data: session, isLoading } = useAdminMe({
-    query: { retry: false },
+    query: { retry: false, queryKey: ["admin-me-layout"] },
   });
   const logout = useAdminLogout();
 
@@ -34,7 +34,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-background">
+    <div className="dark min-h-screen w-full flex flex-col bg-background">
       <header className="glass-nav border-b border-white/5 px-4 h-16 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-4">
           <Link href="/">
