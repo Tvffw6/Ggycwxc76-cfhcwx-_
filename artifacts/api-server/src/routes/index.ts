@@ -6,6 +6,7 @@ import healthRouter from "./health";
 import categoriesRouter from "./categories";
 import appsRouter from "./apps";
 import adminRouter from "./admin";
+import settingsRouter from "./settings";
 
 const router: IRouter = Router();
 
@@ -13,6 +14,7 @@ router.use(healthRouter);
 router.use(categoriesRouter);
 router.use(appsRouter);
 router.use(adminRouter);
+router.use(settingsRouter);
 
 // Serve uploaded files
 const uploadDir = path.join(process.cwd(), "uploads");

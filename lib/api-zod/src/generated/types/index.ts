@@ -20,5 +20,7 @@ export * from './healthStatus';
 export * from './listAppsParams';
 export * from './listPopularAppsParams';
 export * from './listRecentAppsParams';
+export * from './siteSettings';
+export * from './siteSettingsInput';
 export * from './uploadInput';
 export * from './uploadResult';

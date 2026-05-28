@@ -114,6 +114,16 @@ export interface UploadResult {
   url: string;
 }
 
+export interface SiteSettings {
+  /** @nullable */
+  announcement: string | null;
+}
+
+export interface SiteSettingsInput {
+  /** @nullable */
+  announcement?: string | null;
+}
+
 export type ListAppsParams = {
 categoryId?: number;
 search?: string;

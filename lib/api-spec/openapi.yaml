@@ -181,6 +181,15 @@ paths:
                 $ref: "#/components/schemas/App"
         "401":
           description: Unauthorized
+    delete:
+      operationId: deleteAllApps
+      tags: [apps]
+      summary: Delete all apps (admin)
+      responses:
+        "204":
+          description: All apps deleted
+        "401":
+          description: Unauthorized
 
   /apps/featured:
     get:
@@ -402,6 +411,38 @@ paths:
         "401":
           description: Unauthorized
 
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [admin]
+      summary: Get site settings (public)
+      responses:
+        "200":
+          description: Site settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+    put:
+      operationId: updateSettings
+      tags: [admin]
+      summary: Update site settings (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+        "401":
+          description: Unauthorized
+
 components:
   schemas:
     HealthStatus:
@@ -595,3 +636,16 @@ components:
       properties:
         url:
           type: string
+
+    SiteSettings:
+      type: object
+      required: [announcement]
+      properties:
+        announcement:
+          type: ["string", "null"]
+
+    SiteSettingsInput:
+      type: object
+      properties:
+        announcement:
+          type: ["string", "null"]

@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Star, Database, Clock, ArrowDownToLine, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useGetSettings } from "@workspace/api-client-react";
 
 interface LayoutProps {
   children: ReactNode;
@@ -19,13 +20,33 @@ const TABS = [
 const IOS_BLUE = "#007aff";
 const IOS_GRAY = "#8e8e93";
 const IOS_SEP = "#c6c6c8";
-const IOS_BG = "#efeff4";
 
 export function MainLayout({ children, title = "Home" }: LayoutProps) {
   const [location] = useLocation();
+  const { data: settings } = useGetSettings();
+  const announcement = settings?.announcement;
 
   return (
-    <div style={{ background: IOS_BG, minHeight: "100dvh", fontFamily: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif", color: "#000" }}>
+    <div style={{ background: "#efeff4", minHeight: "100dvh", fontFamily: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif", color: "#000" }}>
+      {/* Announcement Banner */}
+      {announcement && (
+        <div style={{
+          background: "#ff9500",
+          padding: "9px 16px",
+          textAlign: "center",
+          fontSize: 13,
+          fontWeight: 600,
+          color: "#fff",
+          letterSpacing: "-0.08px",
+          lineHeight: "1.4",
+          position: "sticky",
+          top: 0,
+          zIndex: 201,
+        }}>
+          {announcement}
+        </div>
+      )}
+
       {/* Navigation Bar */}
       <header style={{
         background: "rgba(249,249,249,0.94)",
@@ -33,7 +54,7 @@ export function MainLayout({ children, title = "Home" }: LayoutProps) {
         WebkitBackdropFilter: "blur(20px)",
         borderBottom: `0.5px solid ${IOS_SEP}`,
         position: "sticky",
-        top: 0,
+        top: announcement ? undefined : 0,
         zIndex: 200,
         height: 44,
         display: "flex",

@@ -165,6 +165,11 @@ router.patch("/apps/:id", requireAdmin, async (req, res): Promise<void> => {
   res.json(formatApp(app, cat?.name));
 });
 
+router.delete("/apps", requireAdmin, async (req, res): Promise<void> => {
+  await db.delete(appsTable);
+  res.sendStatus(204);
+});
+
 router.delete("/apps/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteAppParams.safeParse(req.params);
   if (!params.success) {

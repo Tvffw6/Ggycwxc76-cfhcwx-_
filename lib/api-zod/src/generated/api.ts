@@ -350,3 +350,23 @@ export const UploadIconResponse = zod.object({
 })
 
 
+/**
+ * @summary Get site settings (public)
+ */
+export const GetSettingsResponse = zod.object({
+  "announcement": zod.string().nullable()
+})
+
+
+/**
+ * @summary Update site settings (admin)
+ */
+export const UpdateSettingsBody = zod.object({
+  "announcement": zod.string().nullish()
+})
+
+export const UpdateSettingsResponse = zod.object({
+  "announcement": zod.string().nullable()
+})
+
+

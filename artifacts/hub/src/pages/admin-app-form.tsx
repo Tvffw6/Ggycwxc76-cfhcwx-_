@@ -12,9 +12,9 @@ import { Switch } from "@/components/ui/switch";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Upload, X } from "lucide-react";
 import { Link } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const schema = z.object({
   title: z.string().min(1, "Title required"),
@@ -35,6 +35,9 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
   const queryClient = useQueryClient();
   const editId = params?.id ? parseInt(params.id, 10) : undefined;
   const isEditing = !!editId;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [iconPreview, setIconPreview] = useState<string>("");
 
   const { data: existingApp, isLoading: loadingApp } = useGetApp(editId!, {
     query: { enabled: isEditing, queryKey: getGetAppQueryKey(editId!) },
@@ -58,8 +61,39 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
         icon: existingApp.icon ?? "",
         featured: existingApp.featured,
       });
+      setIconPreview(existingApp.icon ?? "");
     }
   }, [existingApp]);
+
+  const currentIcon = form.watch("icon");
+
+  const handleUploadClick = () => fileInputRef.current?.click();
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Upload failed");
+      const { url } = await res.json() as { url: string };
+      form.setValue("icon", url);
+      setIconPreview(url);
+      toast.success("Image uploaded");
+    } catch {
+      toast.error("Upload failed");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleClearIcon = () => {
+    form.setValue("icon", "");
+    setIconPreview("");
+  };
 
   const onSubmit = (data: FormData) => {
     const payload = { ...data, icon: data.icon || undefined };
@@ -88,6 +122,7 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
 
   const isPending = createApp.isPending || updateApp.isPending;
   const isLoading = (isEditing && loadingApp) || loadingCats;
+  const isImageUrl = currentIcon?.startsWith("http");
 
   return (
     <AdminLayout>
@@ -113,7 +148,7 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
                   <FormItem>
                     <FormLabel className="text-white/70 text-xs uppercase tracking-wider">Title</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="App name" className="bg-white/5 border-white/10 rounded-xl" data-testid="input-title" />
+                      <Input {...field} placeholder="App name" className="bg-white/5 border-white/10 rounded-xl" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -123,7 +158,7 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
                   <FormItem>
                     <FormLabel className="text-white/70 text-xs uppercase tracking-wider">URL</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="https://example.com" className="bg-white/5 border-white/10 rounded-xl" data-testid="input-url" />
+                      <Input {...field} placeholder="https://example.com" className="bg-white/5 border-white/10 rounded-xl" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -134,7 +169,7 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
                     <FormLabel className="text-white/70 text-xs uppercase tracking-wider">Category</FormLabel>
                     <Select onValueChange={v => field.onChange(parseInt(v))} value={field.value ? String(field.value) : ""}>
                       <FormControl>
-                        <SelectTrigger className="bg-white/5 border-white/10 rounded-xl" data-testid="select-category">
+                        <SelectTrigger className="bg-white/5 border-white/10 rounded-xl">
                           <SelectValue placeholder="Select a category" />
                         </SelectTrigger>
                       </FormControl>
@@ -154,18 +189,69 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
                   <FormItem>
                     <FormLabel className="text-white/70 text-xs uppercase tracking-wider">Description</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Short description" className="bg-white/5 border-white/10 rounded-xl" data-testid="input-description" />
+                      <Input {...field} placeholder="Short description" className="bg-white/5 border-white/10 rounded-xl" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
 
+                {/* Icon field with image upload */}
                 <FormField control={form.control} name="icon" render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-white/70 text-xs uppercase tracking-wider">Icon (emoji or image URL)</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="🚀 or https://..." className="bg-white/5 border-white/10 rounded-xl" data-testid="input-icon" />
-                    </FormControl>
+                    <FormLabel className="text-white/70 text-xs uppercase tracking-wider">Icon</FormLabel>
+                    <div className="space-y-2">
+                      {/* Preview */}
+                      {currentIcon && (
+                        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                          <div className="size-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                            {isImageUrl ? (
+                              <img src={currentIcon} alt="Preview" className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="text-2xl">{currentIcon}</span>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs text-muted-foreground truncate">{currentIcon}</div>
+                          </div>
+                          <button type="button" onClick={handleClearIcon} className="text-muted-foreground hover:text-white transition-colors">
+                            <X className="size-4" />
+                          </button>
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="🚀 emoji or https://image-url.com/icon.png"
+                            className="bg-white/5 border-white/10 rounded-xl flex-1"
+                            onChange={e => { field.onChange(e); setIconPreview(e.target.value); }}
+                          />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={handleUploadClick}
+                          disabled={uploading}
+                          className="shrink-0 rounded-xl border-white/10 bg-white/5 hover:bg-white/10 text-white size-10"
+                          title="Upload image"
+                        >
+                          {uploading ? (
+                            <div className="size-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                          ) : (
+                            <Upload className="size-4" />
+                          )}
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground">Enter an emoji, paste an image URL, or click ↑ to upload an image file (PNG, JPG, WebP, max 5MB)</p>
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleFileChange}
+                    />
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -177,7 +263,7 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
                       <p className="text-xs text-muted-foreground mt-0.5">Show in the featured section on home</p>
                     </div>
                     <FormControl>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-featured" />
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </FormControl>
                   </FormItem>
                 )} />
@@ -188,7 +274,7 @@ export function AdminAppForm({ params }: AdminAppFormProps) {
                       Cancel
                     </Button>
                   </Link>
-                  <Button type="submit" disabled={isPending} className="flex-1 rounded-xl bg-primary hover:bg-primary/90 text-white" data-testid="button-submit">
+                  <Button type="submit" disabled={isPending} className="flex-1 rounded-xl bg-primary hover:bg-primary/90 text-white">
                     {isPending ? <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> : (isEditing ? "Save Changes" : "Add App")}
                   </Button>
                 </div>
