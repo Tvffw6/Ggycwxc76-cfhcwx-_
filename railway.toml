@@ -1,0 +1,25 @@
+# Railway deployment configuration
+# https://docs.railway.com/reference/config-as-code
+#
+# Deploy steps:
+#   1. Create a new Railway project and connect your repo
+#   2. Add a PostgreSQL service (Railway dashboard → New → Database → PostgreSQL)
+#   3. Link the database: the DATABASE_URL variable is injected automatically
+#   4. Set SESSION_SECRET and ADMIN_PASSWORD in Railway's Variables tab
+#
+# One-service setup: Express serves both the API (/api/*) and the built React
+# frontend (all other routes).
+
+[build]
+builder = "nixpacks"
+buildCommand = "pnpm install --frozen-lockfile && pnpm run build"
+
+[deploy]
+startCommand = "node --enable-source-maps artifacts/api-server/dist/index.mjs"
+healthcheckPath = "/api/healthz"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
+
+[[deploy.environmentVariables]]
+NODE_ENV = "production"

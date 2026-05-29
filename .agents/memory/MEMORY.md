@@ -2,3 +2,5 @@
 - [Admin auth retry](admin-auth-retry.md) — useAdminMe must use `retry: false` or 401 triggers React Query retries and the login page stays on a spinner forever.
 - [Session type casting](session-type-casting.md) — express-session requires double cast `as unknown as Record<string,unknown>` to access custom session properties in TypeScript strict mode.
 - [Lib rebuild before leaf typecheck](lib-rebuild.md) — run `pnpm run typecheck:libs` before checking artifact packages so DB/API-zod exports are visible.
+- [Production build setup](production-build.md) — vite.config.ts must not throw on missing PORT/BASE_PATH at build time; Tailwind v4 bans `@apply border-border` — use `border-color: hsl(var(--border))` directly.
+- [Vercel handler pino conflict](vercel-handler-pino.md) — building two esbuild entry points into the same outdir with esbuild-plugin-pino causes duplicate file conflicts; use separate subdirs (e.g. dist/vercel/).
